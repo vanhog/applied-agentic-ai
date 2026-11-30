@@ -1,7 +1,8 @@
-// Dein persönlicher Assistent · Woche 03 · Übung 02: Dateien durchsuchen
+// Dein persönlicher Assistent · Woche 03 · Übung 04: Webseite lesen
 // Datei: src/mastra/agents/persoenlicher-assistent.ts ? ersetzt die Fassung aus der vorigen Übung.
 
 import { Agent } from '@mastra/core/agent';
+import { webSearchTool } from '@mastra/core/tools';
 import { Memory } from '@mastra/memory';
 
 import {
@@ -9,6 +10,7 @@ import {
   dateiSchreiben,
   dateienAuflisten,
   dateienDurchsuchen,
+  webseiteLesen,
 } from '../tools/werkzeuge';
 
 export const persoenlicherAssistent = new Agent({
@@ -37,6 +39,9 @@ Du hast Werkzeuge. Nutze sie, wenn eine Frage es braucht, und sag dazu, woher de
     datei_schreiben: dateiSchreiben,
     dateien_auflisten: dateienAuflisten,
     dateien_durchsuchen: dateienDurchsuchen,
+    webseite_lesen: webseiteLesen,
+    // Die Websuche des Anbieters: Mastra setzt beim Start die Suche von Anthropic bzw. OpenAI ein. Ausgeführt wird sie beim Anbieter.
+    websuche: webSearchTool,
   },
   // Höchstens 8 Schritte pro Nachricht ? dann ist Schluss, falls sich der Assistent verrennt.
   defaultOptions: { maxSteps: 8 },

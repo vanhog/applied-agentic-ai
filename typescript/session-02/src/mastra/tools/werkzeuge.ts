@@ -1,4 +1,4 @@
-// Die Tools deines Assistenten · Woche 03 · Übung 02: Dateien durchsuchen
+// Die Tools deines Assistenten · Woche 03 · Übung 04: Webseite lesen
 // Datei: src/mastra/tools/werkzeuge.ts ? ersetzt die Fassung aus der vorigen Übung.
 
 import { existsSync } from 'node:fs';
@@ -26,6 +26,22 @@ async function allFiles(folder: string): Promise<string[]> {
     .filter((entry) => entry.isFile())
     .map((entry) => join(entry.parentPath, entry.name))
     .sort();
+}
+
+function htmlToText(html: string): string {
+  return html
+    .replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<\/(p|div|li|h[1-6]|tr|br)\s*>|<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/ ?\n ?/g, '\n')
+    .replace(/\n{2,}/g, '\n')
+    .trim();
 }
 
 export const dateiLesen = createTool({
@@ -123,5 +139,26 @@ export const dateienDurchsuchen = createTool({
     return hits.length > 20
       ? `${shown}\n${hits.length - 20} weitere Treffer. Such genauer, etwa mit einem zweiten Begriff.`
       : shown;
+  },
+});
+
+// Aus dem HTML wird lesbarer Text: Skripte, Styles und Tags fliegen raus, lange Seiten werden mit Hinweis gekürzt.
+export const webseiteLesen = createTool({
+  id: 'webseite_lesen',
+  description:
+    'Ruft eine Webseite ab und gibt ihren lesbaren Text zurück. Lange Seiten werden gekürzt.',
+  inputSchema: z.object({
+    url: z
+      .string()
+      .url()
+      .describe('Die vollständige Adresse der Seite, mit https://'),
+  }),
+  execute: async ({ url }) => {
+    const response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+    if (!response.ok)
+      return `Fehler: Die Seite antwortet mit ${response.status}.`;
+    const text = htmlToText(await response.text());
+    if (text.length <= 20000) return text;
+    return `${text.slice(0, 20000)}\n[Gekürzt: Die Seite hat ${text.length - 20000} Zeichen mehr. Frag gezielt nach, wenn dir etwas fehlt.]`;
   },
 });
